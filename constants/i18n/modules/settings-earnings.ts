@@ -14,6 +14,10 @@ export const earningsEn = {
     payoutWithdrawalsNote: "Withdrawals are sent to this bank account",
     edit: "Edit",
     remove: "Remove",
+    removeBankAccountTitle: "Remove Bank Account",
+    removeBankAccountMessage:
+      "Remove this bank account? You'll need to add a new one before you can withdraw again.",
+    removeBankAccountFailed: "Couldn't remove this bank account. Please try again.",
     addBankAccount: "Add Bank Account",
     addPayoutInfo: "Add Payout Information",
     addPayoutDesc: "Add a bank account where we can send your withdrawals",
@@ -99,6 +103,11 @@ export const earningsFr = {
     payoutWithdrawalsNote: "Les retraits sont envoyés sur ce compte bancaire",
     edit: "Modifier",
     remove: "Supprimer",
+    removeBankAccountTitle: "Supprimer le compte bancaire",
+    removeBankAccountMessage:
+      "Supprimer ce compte bancaire ? Vous devrez en ajouter un nouveau avant de pouvoir retirer à nouveau.",
+    removeBankAccountFailed:
+      "Impossible de supprimer ce compte bancaire. Veuillez réessayer.",
     addBankAccount: "Ajouter un compte bancaire",
     addPayoutInfo: "Ajouter les informations de paiement",
     addPayoutDesc: "Ajoutez un compte bancaire pour recevoir vos retraits",

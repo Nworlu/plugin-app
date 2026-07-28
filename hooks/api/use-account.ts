@@ -46,6 +46,16 @@ export function useAddBankAccount() {
   });
 }
 
+export function useDeleteBankAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => accountApi.deleteBankAccount(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: accountKeys.bankDetails });
+    },
+  });
+}
+
 export function useWithdrawalHistory() {
   return useQuery({
     queryKey: accountKeys.withdrawalHistory,

@@ -31,6 +31,10 @@ export const accountApi = {
   /** Get the authenticated user's bank details */
   getBankDetails: () =>
     apiClient.get<BankAccount>("account/account/bank-details", true),
+
+  /** Delete a linked bank account */
+  deleteBankAccount: (id: string) =>
+    apiClient.delete<void>(`account/${id}`, true),
 };
 
 export const withdrawalApi = {

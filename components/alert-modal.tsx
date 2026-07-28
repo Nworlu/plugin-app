@@ -2,7 +2,13 @@ import GradientButton from "@/components/gradient-button";
 import { ThemedText } from "@/components/themed-text";
 import { useTranslation } from "@/hooks/use-translation";
 import { useTheme } from "@/providers/ThemeProvider";
-import { AlertTriangle, CheckCircle, Info, XCircle } from "lucide-react-native";
+import {
+  AlertTriangle,
+  CheckCircle,
+  Info,
+  LoaderCircle,
+  XCircle,
+} from "lucide-react-native";
 import React from "react";
 import { Modal, Pressable, TouchableOpacity, View } from "react-native";
 
@@ -19,6 +25,8 @@ export type AlertModalProps = {
   /** Makes the confirm button a solid red instead of the gradient */
   destructive?: boolean;
   iconType?: "error" | "warning" | "info" | "success";
+  /** Shows a spinner on the confirm button and disables both buttons/backdrop dismiss */
+  loading?: boolean;
 };
 
 export default function AlertModal({
@@ -31,6 +39,7 @@ export default function AlertModal({
   onCancel,
   destructive = false,
   iconType = "info",
+  loading = false,
 }: AlertModalProps) {
   const { t } = useTranslation();
   const { resolvedTheme } = useTheme();
@@ -79,7 +88,7 @@ export default function AlertModal({
           ? CheckCircle
           : Info;
 
-  const dismiss = onCancel ?? onConfirm;
+  const dismiss = loading ? () => {} : (onCancel ?? onConfirm);
 
   return (
     <Modal
@@ -161,7 +170,8 @@ export default function AlertModal({
           {cancelLabel ? (
             <View style={{ flexDirection: "row", gap: 12, width: "100%" }}>
               <TouchableOpacity
-                activeOpacity={0.85}
+                activeOpacity={loading ? 1 : 0.85}
+                disabled={loading}
                 onPress={onCancel ?? onConfirm}
                 style={{
                   flex: 1,
@@ -171,6 +181,7 @@ export default function AlertModal({
                   borderColor: btnBorder,
                   alignItems: "center",
                   justifyContent: "center",
+                  opacity: loading ? 0.6 : 1,
                 }}
               >
                 <ThemedText
@@ -183,7 +194,8 @@ export default function AlertModal({
 
               {destructive ? (
                 <TouchableOpacity
-                  activeOpacity={0.85}
+                  activeOpacity={loading ? 1 : 0.85}
+                  disabled={loading}
                   onPress={onConfirm}
                   style={{
                     flex: 1,
@@ -192,6 +204,9 @@ export default function AlertModal({
                     backgroundColor: "#F04438",
                     alignItems: "center",
                     justifyContent: "center",
+                    opacity: loading ? 0.7 : 1,
+                    flexDirection: "row",
+                    gap: 8,
                   }}
                 >
                   <ThemedText
@@ -200,11 +215,13 @@ export default function AlertModal({
                   >
                     {resolvedConfirmLabel}
                   </ThemedText>
+                  {loading ? <LoaderCircle size={15} color="#FFFFFF" /> : null}
                 </TouchableOpacity>
               ) : (
                 <GradientButton
                   label={resolvedConfirmLabel}
                   onPress={onConfirm}
+                  loading={loading}
                   height={46}
                   style={{ flex: 1 }}
                 />
@@ -213,6 +230,7 @@ export default function AlertModal({
           ) : (
             <GradientButton
               label={resolvedConfirmLabel}
+              loading={loading}
               onPress={onConfirm}
               height={46}
               style={{ width: "100%" }}

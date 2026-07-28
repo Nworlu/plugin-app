@@ -486,6 +486,7 @@ const EarningsScreen = () => {
         cancelLabel={t("common.cancel")}
         destructive
         iconType="warning"
+        loading={isRemovingBankAccount}
         onConfirm={handleConfirmRemoveLinkedAccount}
         onCancel={() => setShowRemoveBankConfirm(false)}
       />

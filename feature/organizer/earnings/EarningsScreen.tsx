@@ -1,3 +1,4 @@
+import AlertModal from "@/components/alert-modal";
 import { AnimatedEntry } from "@/components/animated-list-item";
 import AppSafeArea from "@/components/app-safe-area";
 import { SkeletonBox, SkeletonRow } from "@/components/skeleton-box";
@@ -17,6 +18,7 @@ import {
   useAddBankAccount,
   useBankDetails,
   useBanks,
+  useDeleteBankAccount,
   useOrganizerStats,
   useValidateBankAccount,
   useWithdrawalHistory,
@@ -174,6 +176,8 @@ const EarningsScreen = () => {
   const [selectedBankCode, setSelectedBankCode] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [resolvedAccountName, setResolvedAccountName] = useState("");
+  const [showRemoveBankConfirm, setShowRemoveBankConfirm] = useState(false);
+  const [removeBankError, setRemoveBankError] = useState("");
 
   console.log("orgStats", orgStats);
 
@@ -197,6 +201,8 @@ const EarningsScreen = () => {
     useValidateBankAccount();
 
   const { mutate: addBankAccountApi } = useAddBankAccount();
+  const { mutate: deleteBankAccountApi, isPending: isRemovingBankAccount } =
+    useDeleteBankAccount();
 
   const { data: withdrawalHistory, isLoading: isHistoryLoading } =
     useWithdrawalHistory();
@@ -280,10 +286,28 @@ const EarningsScreen = () => {
   };
 
   const handleRemoveLinkedAccount = () => {
-    setSelectedBank("");
-    setSelectedBankCode("");
-    setAccountNumber("");
-    setResolvedAccountName("");
+    setRemoveBankError("");
+    setShowRemoveBankConfirm(true);
+  };
+
+  const handleConfirmRemoveLinkedAccount = () => {
+    if (isRemovingBankAccount) return;
+
+    const bankAccountId = bankDetails?._id ?? bankDetails?.id;
+    if (!bankAccountId) {
+      setShowRemoveBankConfirm(false);
+      return;
+    }
+
+    deleteBankAccountApi(bankAccountId, {
+      onSuccess: () => {
+        setShowRemoveBankConfirm(false);
+      },
+      onError: () => {
+        setShowRemoveBankConfirm(false);
+        setRemoveBankError(t("earnings.removeBankAccountFailed"));
+      },
+    });
   };
 
   const handleEditLinkedAccount = () => {
@@ -452,6 +476,26 @@ const EarningsScreen = () => {
         isSummaryError={isSummaryError}
         withdrawalBlockedReason={summary?.reason}
         onClose={() => setShowWithdrawalModal(false)}
+      />
+
+      <AlertModal
+        visible={showRemoveBankConfirm}
+        title={t("earnings.removeBankAccountTitle")}
+        message={t("earnings.removeBankAccountMessage")}
+        confirmLabel={t("earnings.remove")}
+        cancelLabel={t("common.cancel")}
+        destructive
+        iconType="warning"
+        onConfirm={handleConfirmRemoveLinkedAccount}
+        onCancel={() => setShowRemoveBankConfirm(false)}
+      />
+
+      <AlertModal
+        visible={!!removeBankError}
+        title={t("earnings.removeBankAccountTitle")}
+        message={removeBankError}
+        iconType="error"
+        onConfirm={() => setRemoveBankError("")}
       />
     </AppSafeArea>
   );
